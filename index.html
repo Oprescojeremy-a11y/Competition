@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Compétition Golf</title>
+
+<!-- Installation iPhone / Safari : "Ajouter à l'écran d'accueil" -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Compétition">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0A0A0A">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230B2E1F'/%3E%3Ccircle cx='50' cy='40' r='18' fill='%23FAFAF8'/%3E%3Crect x='47' y='55' width='6' height='30' fill='%23C9A24B'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230B2E1F'/%3E%3Ccircle cx='50' cy='40' r='18' fill='%23FAFAF8'/%3E%3Crect x='47' y='55' width='6' height='30' fill='%23C9A24B'/%3E%3C/svg%3E">
+
+<!-- Manifest inline (support Android/Chrome en plus de l'iPhone) -->
+<link rel="manifest" id="manifestLink">
+
+<style>
+:root{
+  --dark-green:#0B2E1F;
+  --deep-green:#123B27;
+  --black:#0A0A0A;
+  --white:#FAFAF8;
+  --gold:#C9A24B;
+  --gold-muted:#8A7238;
+  --grey:#8C978F;
+  --red:#e05a5a;
+  --green-ok:#5ac97a;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0; padding:0; height:100%; background:var(--black); color:var(--white);
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  overscroll-behavior:none;}
+#app{max-width:520px; margin:0 auto; min-height:100vh; display:flex; flex-direction:column;
+  padding-bottom:env(safe-area-inset-bottom);}
+header.topbar{background:var(--black); padding:16px 18px calc(14px + env(safe-area-inset-top)) 18px;
+  padding-top:calc(14px + env(safe-area-inset-top)); display:flex; align-items:center; justify-content:space-between;
+  border-bottom:1px solid rgba(201,162,75,0.15); position:sticky; top:0; z-index:10;}
+header.topbar h1{font-size:17px; font-weight:800; margin:0; letter-spacing:0.3px;}
+header.topbar .back{color:var(--gold); font-size:15px; font-weight:600; background:none; border:none; padding:6px 4px;}
+main{flex:1; padding:16px 16px 90px 16px;}
+.card{background:var(--deep-green); border-radius:16px; padding:14px; margin-bottom:10px;
+  border:1px solid rgba(201,162,75,0.10);}
+button.primary{background:var(--gold); color:var(--black); border:none; border-radius:12px;
+  padding:15px 20px; font-weight:800; font-size:15px; width:100%; margin-top:10px;}
+button.primary:disabled{opacity:0.35;}
+button.secondary{background:transparent; color:var(--gold); border:1px solid var(--gold-muted); border-radius:12px;
+  padding:13px 20px; font-weight:700; font-size:14px; width:100%; margin-top:8px;}
+button.ghost{background:none; border:none; color:var(--gold); font-weight:600; font-size:14px; padding:6px;}
+input, select{width:100%; background:var(--black); color:var(--white); border:1px solid rgba(201,162,75,0.25);
+  border-radius:10px; padding:12px; font-size:15px; margin-top:4px;}
+label{font-size:12px; color:var(--grey); letter-spacing:0.4px; display:block; margin-top:10px;}
+.row{display:flex; gap:10px;}
+.row > *{flex:1;}
+h2.section{font-size:13px; color:var(--gold); letter-spacing:1px; text-transform:uppercase;
+  margin:18px 0 8px 2px;}
+.player-row{display:flex; align-items:center; gap:10px; padding:10px 0;
+  border-bottom:1px solid rgba(255,255,255,0.06);}
+.player-row:last-child{border-bottom:none;}
+.badge{width:32px; height:32px; border-radius:50%; background:var(--black); border:1.5px solid var(--gold);
+  display:flex; align-items:center; justify-content:center; font-weight:800; color:var(--gold); font-size:13px; flex-shrink:0;}
+.hole-header{background:var(--dark-green); padding:20px 0; display:flex; justify-content:space-evenly;
+  border-radius:16px; margin-bottom:14px;}
+.stat{text-align:center;}
+.stat .label{font-size:10px; color:var(--grey); letter-spacing:1px;}
+.stat .value{font-size:26px; font-weight:800; color:var(--white);}
+.score-picker{display:flex; gap:6px;}
+.score-btn{width:38px; height:38px; border-radius:9px; background:var(--black); border:none;
+  color:var(--white); font-weight:700; font-size:14px;}
+.score-btn.active{background:var(--gold); color:var(--black);}
+.lb-row{display:flex; align-items:center; gap:10px; background:var(--deep-green); border-radius:14px;
+  padding:12px 14px; margin-bottom:8px; border:1px solid rgba(201,162,75,0.12);}
+.lb-name{font-weight:700; font-size:14px;}
+.lb-sub{font-size:11px; color:var(--grey);}
+.lb-col{text-align:center; min-width:38px;}
+.lb-col .l{font-size:9px; color:var(--grey); letter-spacing:1px;}
+.lb-col .v{font-size:16px; font-weight:800;}
+.lb-col .v.gold{color:var(--gold);}
+.bottom-actions{position:fixed; bottom:0; left:0; right:0; max-width:520px; margin:0 auto;
+  padding:12px 16px calc(12px + env(safe-area-inset-bottom)) 16px; background:linear-gradient(to top, var(--black) 70%, transparent);}
+.home-hero{text-align:center; padding:40px 0 20px 0;}
+.home-hero .icon{font-size:48px;}
+.home-hero h1{font-size:22px; font-weight:800; margin:10px 0 4px 0;}
+.home-hero p{color:var(--grey); font-size:13px;}
+.podium-row{display:flex; align-items:center; gap:12px; padding:12px 14px; background:var(--deep-green);
+  border-radius:14px; margin-bottom:8px;}
+.podium-medal{font-size:22px;}
+.podium-name{flex:1; font-weight:700;}
+.podium-score{font-weight:800; color:var(--gold); font-size:18px;}
+.stats-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+.stats-grid .card{margin-bottom:0;}
+.stats-grid .k{font-size:11px; color:var(--grey);}
+.stats-grid .v{font-size:20px; font-weight:800; color:var(--gold); margin-top:2px;}
+.hist-item{display:flex; justify-content:space-between; align-items:center; padding:14px; background:var(--deep-green);
+  border-radius:14px; margin-bottom:8px;}
+.hist-item .name{font-weight:700;}
+.hist-item .sub{font-size:12px; color:var(--grey); margin-top:2px;}
+.empty{text-align:center; color:var(--grey); padding:40px 20px; font-size:14px;}
+.tabbar{display:flex; gap:8px; margin-bottom:12px;}
+.tab{flex:1; text-align:center; padding:10px; border-radius:10px; background:var(--deep-green);
+  color:var(--grey); font-size:13px; font-weight:700; border:1px solid transparent;}
+.tab.active{border-color:var(--gold); color:var(--gold);}
+.hole-nav{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;}
+.hole-nav button{background:none; border:none; color:var(--gold); font-size:22px; padding:6px 12px;}
+table.scorecard{width:100%; border-collapse:collapse; font-size:12px;}
+table.scorecard th, table.scorecard td{padding:6px 3px; text-align:center; border-bottom:1px solid rgba(255,255,255,0.06);}
+table.scorecard th{color:var(--grey); font-weight:600; font-size:10px;}
+table.scorecard td.name{text-align:left; font-weight:700;}
+.evo-up{color:var(--green-ok);}
+.evo-down{color:var(--red);}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+// Manifest PWA généré en data URI (installable sur Android/Chrome ; sur iPhone,
+// les meta tags apple-mobile-web-app-* ci-dessus suffisent pour "Ajouter à l'écran d'accueil")
+(function(){
+  const manifest = {
+    name: "Compétition Golf", short_name: "Compétition",
+    start_url: ".", display: "standalone",
+    background_color: "#0A0A0A", theme_color: "#0A0A0A",
+    icons: [{
+      src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230B2E1F'/%3E%3Ccircle cx='50' cy='40' r='18' fill='%23FAFAF8'/%3E%3Crect x='47' y='55' width='6' height='30' fill='%23C9A24B'/%3E%3C/svg%3E",
+      sizes: "100x100", type: "image/svg+xml"
+    }]
+  };
+  document.getElementById('manifestLink').href =
+    'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifest));
+})();
+</script>
+<script>
+/* ============================================================
+   MOTEUR WHS — formules officielles World Handicap System
+   ============================================================ */
+const WHS = {
+  ALLOWANCE: { strokePlay: 0.95, stableford: 0.95, matchPlay: 1.00 },
+
+  roundHalfUp(v){ return Math.trunc(v + (v>=0?0.5:-0.5)); },
+
+  // Course Handicap = Index × (Slope/113) + (Course Rating − Par)
+  courseHandicap(handicapIndex, tee){
+    const raw = handicapIndex * (tee.slope/113) + (tee.cr - tee.par);
+    return this.roundHalfUp(raw);
+  },
+
+  // Playing Handicap = Course Handicap × abattement
+  playingHandicap(courseHandicap, format){
+    return this.roundHalfUp(courseHandicap * this.ALLOWANCE[format]);
+  },
+
+  // Répartition des coups par trou selon le Stroke Index (Handicap du trou)
+  allocateStrokes(playingHandicap, holes){
+    const n = holes.length;
+    const result = {};
+    holes.forEach(h => result[h.num] = 0);
+    if (playingHandicap >= 0){
+      let full = Math.floor(playingHandicap / n);
+      let extra = playingHandicap % n;
+      holes.forEach(h => result[h.num] = full);
+      const sorted = [...holes].sort((a,b)=>a.si-b.si);
+      for(let i=0;i<extra;i++) result[sorted[i].num]++;
+    } else {
+      let rem = -playingHandicap;
+      let full = Math.floor(rem / n);
+      let extra = rem % n;
+      holes.forEach(h => result[h.num] = -full);
+      const sorted = [...holes].sort((a,b)=>b.si-a.si);
+      for(let i=0;i<extra;i++) result[sorted[i].num]--;
+    }
+    return result;
+  },
+
+  netDoubleBogeyCap(par, strokesReceived){
+    return par + 2 + Math.max(0, strokesReceived);
+  },
+
+  // Score Differential = (113/Slope) × (AGS − CR − PCC)
+  scoreDifferential(adjustedGrossTotal, tee, pcc=0){
+    const diff = (113/tee.slope) * (adjustedGrossTotal - tee.cr - pcc);
+    return Math.round(diff*10)/10;
+  },
+
+  // Points Stableford sur un trou : 2 − (score net − par), plancher 0
+  stablefordPoints(grossScore, par, strokesReceived){
+    const net = grossScore - strokesReceived;
+    const pts = 2 - (net - par);
+    return pts < 0 ? 0 : pts;
+  },
+
+  computeForPlayer(handicapIndex, tee, holes, format){
+    const ch = this.courseHandicap(handicapIndex, tee);
+    const ph = this.playingHandicap(ch, format);
+    const strokes = this.allocateStrokes(ph, holes);
+    return { courseHandicap: ch, playingHandicap: ph, strokesPerHole: strokes };
+  }
+};
+
+/* ============================================================
+   MOTEUR DE CLASSEMENT — Brut / Net + départage officiel 9/6/3/1
+   ============================================================ */
+const Ranking = {
+  compute(players, holes, format){
+    const standings = players.map(p => {
+      const strokes = WHS.allocateStrokes(p.playingHandicap||0, holes);
+      let gross=0, net=0, stableford=0, played=0;
+      holes.forEach(h => {
+        const s = p.scores[h.num-1];
+        if (s == null) return;
+        played++;
+        gross += s;
+        const onHole = strokes[h.num]||0;
+        net += s - onHole;
+        stableford += WHS.stablefordPoints(s, h.par, onHole);
+      });
+      return { player:p, gross, net, stableford, played, strokes };
+    });
+
+    const countback = (st, window, useNet) => {
+      const lastHoles = holes.filter(h => h.num > holes.length - window);
+      let sum = 0;
+      lastHoles.forEach(h => {
+        const s = st.player.scores[h.num-1];
+        if (s == null) return;
+        sum += useNet ? s - (st.strokes[h.num]||0) : s;
+      });
+      return sum;
+    };
+    const countbackStf = (st, window) => {
+      const lastHoles = holes.filter(h => h.num > holes.length - window);
+      let pts = 0;
+      lastHoles.forEach(h => {
+        const s = st.player.scores[h.num-1];
+        if (s == null) return;
+        pts += WHS.stablefordPoints(s, h.par, st.strokes[h.num]||0);
+      });
+      return pts;
+    };
+
+    const cmpStrokes = (a,b,useNet) => {
+      const ta = useNet? a.net : a.gross, tb = useNet? b.net : b.gross;
+      if (ta !== tb) return ta - tb;
+      for (const w of [9,6,3,1]){
+        const sa = countback(a,w,useNet), sb = countback(b,w,useNet);
+        if (sa !== sb) return sa - sb;
+      }
+      return 0;
+    };
+    const cmpStableford = (a,b) => {
+      if (a.stableford !== b.stableford) return b.stableford - a.stableford;
+      for (const w of [9,6,3,1]){
+        const pa = countbackStf(a,w), pb = countbackStf(b,w);
+        if (pa !== pb) return pb - pa;
+      }
+      return 0;
+    };
+
+    const byGross = [...standings].sort((a,b) => format==='stableford' ? cmpStableford(a,b) : cmpStrokes(a,b,false));
+    byGross.forEach((s,i) => s.grossPos = i+1);
+    const byNet = [...standings].sort((a,b) => format==='stableford' ? cmpStableford(a,b) : cmpStrokes(a,b,true));
+    byNet.forEach((s,i) => s.netPos = i+1);
+
+    return standings;
+  }
+};
+
+/* ============================================================
+   STOCKAGE — localStorage (courses, compétition en cours, historique)
+   ============================================================ */
+const Store = {
+  get(key, fallback){ try{ const v = localStorage.getItem(key); return v?JSON.parse(v):fallback; }catch(e){ return fallback; } },
+  set(key, val){ localStorage.setItem(key, JSON.stringify(val)); },
+  courses(){ return this.get('gc_courses', []); },
+  saveCourse(c){ const list = this.courses(); const i = list.findIndex(x=>x.id===c.id); if(i>=0) list[i]=c; else list.push(c); this.set('gc_courses', list); },
+  current(){ return this.get('gc_current', null); },
+  setCurrent(c){ this.set('gc_current', c); },
+  history(){ return this.get('gc_history', []); },
+  addHistory(c){ const h = this.history(); h.unshift(c); this.set('gc_history', h); }
+};
+
+/* ============================================================
+   APP — état, routing, rendu
+   ============================================================ */
+const App = { view:'home', holeIndex:0 };
+const app = document.getElementById('app');
+
+function uid(){ return 'id'+Date.now()+Math.random().toString(36).slice(2,8); }
+
+function defaultHoles(){
+  // Gabarit neutre (tous par 4, index = numéro du trou) — à corriger dans
+  // l'écran de création avec les vraies valeurs du parcours joué.
+  return Array.from({length:18}, (_,i) => ({num:i+1, par:4, si:i+1}));
+}
+
+function render(){
+  if (App.view==='home') return renderHome();
+  if (App.view==='create') return renderCreate();
+  if (App.view==='live') return renderLive();
+  if (App.view==='results') return renderResults();
+  if (App.view==='history') return renderHistory();
+}
+
+/* ---------- HOME ---------- */
+function renderHome(){
+  const current = Store.current();
+  app.innerHTML = `
+    <header class="topbar"><h1>Compétition</h1><div></div></header>
+    <main>
+      <div class="home-hero">
+        <div class="icon">⛳</div>
+        <h1>Mode Compétition WHS</h1>
+        <p>Stroke Play & Stableford, jusqu'à 4 joueurs</p>
+      </div>
+      ${current && !current.finished ? `
+        <button class="primary" onclick="resumeCurrent()">Reprendre "${current.name}" — trou ${current.holeIndex+1}</button>
+      ` : ''}
+      <button class="primary" onclick="goCreate()">Nouvelle compétition</button>
+      <button class="secondary" onclick="goHistory()">Historique</button>
+    </main>
+  `;
+}
+function goCreate(){ App.view='create'; App._draft = { players:[emptyPlayer()], holeCount:18, format:'stableford', name:'', date:new Date().toISOString().slice(0,10), course: lastOrDefaultCourse() }; render(); }
+function goHistory(){ App.view='history'; render(); }
+function resumeCurrent(){ const c = Store.current(); App._comp = c; App.holeIndex = c.holeIndex||0; App.view='live'; render(); }
+function emptyPlayer(){ return { id:uid(), name:'', index:'', gender:'M', tee:'Blanc' }; }
+function lastOrDefaultCourse(){
+  const list = Store.courses();
+  if (list.length) return list[list.length-1];
+  return { id:uid(), name:'', holes: defaultHoles(), tees:{
+    Blanc:{color:'Blanc', cr:71.5, slope:130, par:72},
+    Jaune:{color:'Jaune', cr:70.0, slope:125, par:72},
+    Bleu:{color:'Bleu', cr:68.0, slope:120, par:72},
+    Rouge:{color:'Rouge', cr:71.0, slope:122, par:72}
+  }};
+}
+
+/* ---------- CREATE ---------- */
+function renderCreate(){
+  const d = App._draft;
+  app.innerHTML = `
+    <header class="topbar"><button class="back" onclick="App.view='home'; render()">← Retour</button><h1>Nouvelle compétition</h1><div></div></header>
+    <main>
+      <label>Nom de la compétition</label>
+      <input id="f_name" value="${d.name}" placeholder="Ex: Coupe du Club">
+
+      <label>Parcours</label>
+      <input id="f_course" value="${d.course.name}" placeholder="Ex: Golf de Bordeaux-Cameyrac">
+
+      <div class="row">
+        <div>
+          <label>Trous</label>
+          <select id="f_holes">
+            <option value="18" ${d.holeCount==18?'selected':''}>18 trous</option>
+            <option value="9" ${d.holeCount==9?'selected':''}>9 trous</option>
+          </select>
+        </div>
+        <div>
+          <label>Formule</label>
+          <select id="f_format">
+            <option value="stableford" ${d.format==='stableford'?'selected':''}>Stableford</option>
+            <option value="strokePlay" ${d.format==='strokePlay'?'selected':''}>Stroke Play</option>
+            <option value="matchPlay" ${d.format==='matchPlay'?'selected':''}>Match Play</option>
+          </select>
+        </div>
+      </div>
+
+      <h2 class="section">Départs du parcours (Course Rating / Slope)</h2>
+      <div class="card">
+        ${Object.values(d.course.tees).map(t => `
+          <div class="row" style="align-items:center; margin-bottom:8px;">
+            <div style="flex:0 0 60px; font-weight:700; font-size:13px;">${t.color}</div>
+            <input type="number" step="0.1" value="${t.cr}" placeholder="CR" onchange="d_updateTee('${t.color}','cr',this.value)">
+            <input type="number" value="${t.slope}" placeholder="Slope" onchange="d_updateTee('${t.color}','slope',this.value)">
+          </div>
+        `).join('')}
+      </div>
+
+      <h2 class="section">Joueurs (${d.players.length}/4)</h2>
+      ${d.players.map((p,i) => `
+        <div class="card">
+          <input placeholder="Nom" value="${p.name}" onchange="d_updatePlayer(${i},'name',this.value)">
+          <div class="row" style="margin-top:8px;">
+            <input type="number" step="0.1" placeholder="Index WHS" value="${p.index}" onchange="d_updatePlayer(${i},'index',this.value)">
+            <select onchange="d_updatePlayer(${i},'gender',this.value)">
+              <option value="M" ${p.gender==='M'?'selected':''}>Homme</option>
+              <option value="F" ${p.gender==='F'?'selected':''}>Femme</option>
+            </select>
+            <select onchange="d_updatePlayer(${i},'tee',this.value)">
+              ${Object.keys(d.course.tees).map(c=>`<option value="${c}" ${p.tee===c?'selected':''}>${c}</option>`).join('')}
+            </select>
+          </div>
+          ${d.players.length>1 ? `<button class="ghost" onclick="d_removePlayer(${i})">Retirer</button>` : ''}
+        </div>
+      `).join('')}
+      ${d.players.length<4 ? `<button class="secondary" onclick="d_addPlayer()">+ Ajouter un joueur</button>` : ''}
+
+      <div style="font-size:12px; color:var(--grey); margin-top:14px;">Par et index de chaque trou par défaut à 4 / numéro du trou — tu les corriges directement pendant la partie, trou par trou.</div>
+      <button id="startBtn" class="primary" ${!d_isValid()?'disabled':''} onclick="startCompetition()">Démarrer la compétition</button>
+    </main>
+  `;
+  document.getElementById('f_name').oninput = e => { d.name = e.target.value; updateStartButtonState(); };
+  document.getElementById('f_course').oninput = e => { d.course.name = e.target.value; updateStartButtonState(); };
+  document.getElementById('f_holes').onchange = e => { d.holeCount = parseInt(e.target.value); render(); };
+  document.getElementById('f_format').onchange = e => d.format = e.target.value;
+}
+function updateStartButtonState(){
+  const btn = document.getElementById('startBtn');
+  if (btn) btn.disabled = !d_isValid();
+}
+function d_updateHole(i, field, val){ App._draft.course.holes[i][field] = parseInt(val); }
+function d_updateTee(color, field, val){ App._draft.course.tees[color][field] = parseFloat(val); }
+function d_updatePlayer(i, field, val){ App._draft.players[i][field] = field==='index'? parseFloat(val.replace(',','.')) : val; updateStartButtonState(); }
+function d_addPlayer(){ if(App._draft.players.length<4){ App._draft.players.push(emptyPlayer()); render(); } }
+function d_removePlayer(i){ App._draft.players.splice(i,1); render(); }
+function d_isValid(){
+  const d = App._draft;
+  if (!d.name || !d.course.name) return false;
+  return d.players.every(p => p.name && !isNaN(p.index));
+}
+
+function startCompetition(){
+  const d = App._draft;
+  Store.saveCourse(d.course);
+  const holes = d.course.holes.slice(0, d.holeCount);
+  const players = d.players.map(p => {
+    const tee = d.course.tees[p.tee];
+    const r = WHS.computeForPlayer(p.index, tee, holes, d.format);
+    return {
+      id: p.id, name: p.name, index: p.index, gender: p.gender, teeColor: p.tee,
+      courseHandicap: r.courseHandicap, playingHandicap: r.playingHandicap,
+      scores: Array(d.holeCount).fill(null)
+    };
+  });
+  const comp = {
+    id: uid(), name: d.name, date: d.date, holeCount: d.holeCount, format: d.format,
+    course: d.course, holes, players, holeIndex: 0, finished: false, standingsHistory: []
+  };
+  App._comp = comp;
+  App.holeIndex = 0;
+  Store.setCurrent(comp);
+  App.view = 'live';
+  render();
+}
+
+/* ---------- LIVE SCORECARD ---------- */
+function renderLive(){
+  const c = App._comp;
+  const hi = App.holeIndex;
+  const hole = c.holes[hi];
+  const standings = Ranking.compute(c.players, c.holes, c.format);
+  const allEntered = c.players.every(p => p.scores[hi] != null);
+
+  app.innerHTML = `
+    <header class="topbar"><button class="back" onclick="App.view='home'; render()">← Quitter</button><h1>${c.name}</h1><div></div></header>
+    <main>
+      <div class="hole-nav">
+        <button ${hi===0?'disabled style="opacity:0.2"':''} onclick="changeHole(-1)">‹</button>
+        <div class="hole-header" style="flex:1; margin:0 8px;">
+          <div class="stat"><div class="label">TROU</div><div class="value">${hole.num}</div></div>
+          <div class="stat">
+            <div class="label">PAR</div>
+            <input type="number" min="3" max="6" value="${hole.par}" onchange="updateHolePar(this.value)"
+              style="width:44px; background:none; border:none; color:var(--white); font-size:26px; font-weight:800;
+                     text-align:center; padding:0;">
+          </div>
+          <div class="stat">
+            <div class="label">INDEX</div>
+            <input type="number" min="1" max="${c.holes.length}" value="${hole.si}" onchange="updateHoleIndex(this.value)"
+              style="width:44px; background:none; border:none; color:var(--white); font-size:26px; font-weight:800;
+                     text-align:center; padding:0;">
+          </div>
+        </div>
+        <button ${hi===c.holes.length-1?'disabled style="opacity:0.2"':''} onclick="changeHole(1)">›</button>
+      </div>
+
+      ${c.players.map(p => {
+        const strokes = WHS.allocateStrokes(p.playingHandicap, c.holes);
+        const onHole = strokes[hole.num]||0;
+        const val = p.scores[hi];
+        const base = val || hole.par;
+        const options = [base-1, base, base+1].filter(v=>v>=1);
+        return `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-weight:700; font-size:15px;">${p.name}</div>
+              ${onHole!==0 ? `<div style="color:var(--gold); font-size:11px;">${onHole>0?'+':''}${onHole} coup(s) sur ce trou</div>` : ''}
+            </div>
+            <div class="score-picker">
+              ${options.map(v => `<button class="score-btn ${val===v?'active':''}" onclick="setScore('${p.id}',${v})">${v}</button>`).join('')}
+            </div>
+          </div>
+        </div>`;
+      }).join('')}
+
+      <h2 class="section">Classement en direct</h2>
+      ${renderLeaderboardRows(standings, true)}
+    </main>
+    <div class="bottom-actions">
+      <button class="primary" ${!allEntered?'disabled':''} onclick="nextHole()">${hi===c.holes.length-1?'Terminer la partie':'Trou suivant'}</button>
+    </div>
+  `;
+}
+function setScore(playerId, val){
+  const c = App._comp;
+  const p = c.players.find(x=>x.id===playerId);
+  p.scores[App.holeIndex] = val;
+  Store.setCurrent(c);
+  render();
+}
+function updateHolePar(val){
+  const par = parseInt(val);
+  if (!par || par<3 || par>6) { render(); return; }
+  const c = App._comp;
+  c.holes[App.holeIndex].par = par; // même objet que dans c.course.holes -> mémorisé pour la prochaine fois
+  Store.saveCourse(c.course);
+  Store.setCurrent(c);
+  render();
+}
+function updateHoleIndex(val){
+  const si = parseInt(val);
+  const c = App._comp;
+  if (!si || si<1 || si>c.holes.length) { render(); return; }
+  c.holes[App.holeIndex].si = si;
+  Store.saveCourse(c.course);
+  Store.setCurrent(c);
+  render();
+}
+function changeHole(delta){
+  App.holeIndex += delta;
+  App._comp.holeIndex = App.holeIndex;
+  Store.setCurrent(App._comp);
+  render();
+}
+function nextHole(){
+  const c = App._comp;
+  // snapshot des positions pour calcul de l'évolution
+  const standings = Ranking.compute(c.players, c.holes, c.format);
+  c.standingsHistory.push(standings.map(s=>({id:s.player.id, grossPos:s.grossPos, netPos:s.netPos})));
+
+  if (App.holeIndex === c.holes.length-1){
+    c.finished = true;
+    Store.addHistory(c);
+    Store.setCurrent(null);
+    App.view = 'results';
+    render();
+    return;
+  }
+  App.holeIndex++;
+  c.holeIndex = App.holeIndex;
+  Store.setCurrent(c);
+  render();
+}
+
+function renderLeaderboardRows(standings, showEvolution){
+  const c = App._comp;
+  const sorted = [...standings].sort((a,b)=> (a.netPos||99) - (b.netPos||99));
+  const prevSnapshot = showEvolution && c.standingsHistory.length ? c.standingsHistory[c.standingsHistory.length-1] : null;
+  return sorted.map(s => {
+    const medal = s.netPos===1?'🥇':s.netPos===2?'🥈':s.netPos===3?'🥉':null;
+    let evoHtml = '';
+    if (prevSnapshot){
+      const prev = prevSnapshot.find(x=>x.id===s.player.id);
+      if (prev){
+        const evo = prev.netPos - s.netPos;
+        if (evo>0) evoHtml = `<span class="evo-up">▲${evo}</span>`;
+        else if (evo<0) evoHtml = `<span class="evo-down">▼${Math.abs(evo)}</span>`;
+        else evoHtml = `<span style="color:var(--grey)">—</span>`;
+      }
+    }
+    return `
+    <div class="lb-row">
+      <div class="badge">${medal || s.netPos}</div>
+      <div style="flex:1;">
+        <div class="lb-name">${s.player.name}</div>
+        <div class="lb-sub">Index ${s.player.index} · HCP jeu ${s.player.playingHandicap}</div>
+      </div>
+      <div class="lb-col"><div class="l">BRUT</div><div class="v">${s.gross||'-'}</div></div>
+      <div class="lb-col"><div class="l">NET</div><div class="v gold">${s.net||'-'}</div></div>
+      <div class="lb-col"><div class="l">PTS</div><div class="v">${s.stableford||0}</div></div>
+      <div style="min-width:26px; text-align:center; font-size:12px; font-weight:700;">${evoHtml}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ---------- RESULTS ---------- */
+function renderResults(){
+  const c = App._comp;
+  const standings = Ranking.compute(c.players, c.holes, c.format);
+  const byGross = [...standings].sort((a,b)=>a.grossPos-b.grossPos);
+  const byNet = [...standings].sort((a,b)=>a.netPos-b.netPos);
+  const stats = computeStats(c);
+  const medals = ['🥇','🥈','🥉'];
+
+  app.innerHTML = `
+    <header class="topbar"><button class="back" onclick="App.view='home'; render()">Accueil</button><h1>Résultats</h1><div></div></header>
+    <main>
+      <h2 class="section">Podium Brut</h2>
+      ${byGross.slice(0,3).map((s,i)=>`
+        <div class="podium-row"><div class="podium-medal">${medals[i]}</div><div class="podium-name">${s.player.name}</div><div class="podium-score">${s.gross}</div></div>
+      `).join('')}
+
+      <h2 class="section">Podium Net (classement officiel)</h2>
+      ${byNet.slice(0,3).map((s,i)=>`
+        <div class="podium-row"><div class="podium-medal">${medals[i]}</div><div class="podium-name">${s.player.name}</div><div class="podium-score">${s.net}</div></div>
+      `).join('')}
+
+      <h2 class="section">Statistiques</h2>
+      <div class="stats-grid">
+        <div class="card"><div class="k">Meilleur Brut</div><div class="v">${stats.bestGross}</div></div>
+        <div class="card"><div class="k">Meilleur Net</div><div class="v">${stats.bestNet}</div></div>
+        <div class="card"><div class="k">Pars</div><div class="v">${stats.pars}</div></div>
+        <div class="card"><div class="k">Birdies</div><div class="v">${stats.birdies}</div></div>
+        <div class="card"><div class="k">Eagles</div><div class="v">${stats.eagles}</div></div>
+        <div class="card"><div class="k">Bogeys</div><div class="v">${stats.bogeys}</div></div>
+        <div class="card"><div class="k">Double bogeys</div><div class="v">${stats.doubleBogeys}</div></div>
+        <div class="card"><div class="k">Moyenne</div><div class="v">${stats.average}</div></div>
+      </div>
+
+      <h2 class="section">Carte de score</h2>
+      ${renderScorecardTable(c)}
+    </main>
+  `;
+}
+function computeStats(c){
+  let pars=0,birdies=0,eagles=0,bogeys=0,doubleBogeys=0, bestGross=Infinity, bestNet=Infinity, totalStrokes=0, rounds=0;
+  c.players.forEach(p => {
+    const strokes = WHS.allocateStrokes(p.playingHandicap, c.holes);
+    let gross=0, net=0, played=0;
+    c.holes.forEach(h => {
+      const s = p.scores[h.num-1];
+      if (s==null) return;
+      played++; gross+=s; net += s-(strokes[h.num]||0);
+      const diff = s-h.par;
+      if(diff===0) pars++;
+      if(diff===-1) birdies++;
+      if(diff<=-2) eagles++;
+      if(diff===1) bogeys++;
+      if(diff===2) doubleBogeys++;
+    });
+    if (played===c.holeCount){
+      bestGross=Math.min(bestGross,gross); bestNet=Math.min(bestNet,net);
+      totalStrokes+=gross; rounds++;
+    }
+  });
+  return {
+    pars,birdies,eagles,bogeys,doubleBogeys,
+    bestGross: bestGross===Infinity?0:bestGross,
+    bestNet: bestNet===Infinity?0:bestNet,
+    average: rounds? (totalStrokes/rounds).toFixed(1) : '0'
+  };
+}
+function renderScorecardTable(c){
+  return c.players.map(p => {
+    const strokes = WHS.allocateStrokes(p.playingHandicap, c.holes);
+    const out = c.holes.filter(h=>h.num<=9), inn = c.holes.filter(h=>h.num>9);
+    const rowHtml = holes => holes.map(h=>{
+      const s = p.scores[h.num-1];
+      return `<td>${s??'-'}</td>`;
+    }).join('');
+    const parRow = holes => holes.map(h=>`<td>${h.par}</td>`).join('');
+    const sum = holes => holes.reduce((a,h)=> a + (p.scores[h.num-1]||0), 0);
+    return `
+    <div class="card">
+      <div style="font-weight:700; margin-bottom:6px;">${p.name}</div>
+      <table class="scorecard">
+        <tr><th>Trou</th>${out.map(h=>`<th>${h.num}</th>`).join('')}<th>Aller</th></tr>
+        <tr><td class="name">Par</td>${parRow(out)}<td>${out.reduce((a,h)=>a+h.par,0)}</td></tr>
+        <tr><td class="name">Score</td>${rowHtml(out)}<td>${sum(out)||'-'}</td></tr>
+      </table>
+      ${inn.length? `
+      <table class="scorecard" style="margin-top:6px;">
+        <tr><th>Trou</th>${inn.map(h=>`<th>${h.num}</th>`).join('')}<th>Retour</th></tr>
+        <tr><td class="name">Par</td>${parRow(inn)}<td>${inn.reduce((a,h)=>a+h.par,0)}</td></tr>
+        <tr><td class="name">Score</td>${rowHtml(inn)}<td>${sum(inn)||'-'}</td></tr>
+      </table>` : ''}
+      <div style="display:flex; justify-content:space-between; margin-top:10px; font-weight:800;">
+        <span>Total Brut : ${sum(c.holes)||'-'}</span>
+        <span style="color:var(--gold);">Total Net : ${sum(c.holes) - c.holes.reduce((a,h)=>a+(strokes[h.num]||0),0)}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ---------- HISTORY ---------- */
+function renderHistory(){
+  const list = Store.history();
+  app.innerHTML = `
+    <header class="topbar"><button class="back" onclick="App.view='home'; render()">← Retour</button><h1>Historique</h1><div></div></header>
+    <main>
+      ${list.length===0 ? `<div class="empty">Aucune compétition terminée</div>` : list.map(c => `
+        <div class="hist-item" onclick="openHistoryItem('${c.id}')">
+          <div>
+            <div class="name">${c.name}</div>
+            <div class="sub">${c.course.name} · ${formatDate(c.date)} · ${c.players.length} joueurs</div>
+          </div>
+          <div style="color:var(--gold); font-size:18px;">›</div>
+        </div>
+      `).join('')}
+    </main>
+  `;
+}
+function openHistoryItem(id){
+  const c = Store.history().find(x=>x.id===id);
+  App._comp = c;
+  App.view = 'results';
+  render();
+}
+function formatDate(d){ const dt = new Date(d); return dt.toLocaleDateString('fr-FR'); }
+
+/* ---------- BOOT ---------- */
+render();
+</script>
+</body>
+</html>
